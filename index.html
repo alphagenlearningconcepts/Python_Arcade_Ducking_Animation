@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonus: Dinosaur Ducking Animation | Alphagen Learning</title>
+
+  <!-- Google Fonts: Poppins & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome & Canvas Confetti CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['Fira Code', 'monospace']
+          },
+          colors: {
+            alphagen: {
+              purple: '#5E48C4',
+              purpleDark: '#4A3AAD',
+              purpleMid: '#7B6ED4',
+              purplePale: '#EAE7FE',
+              purpleGhost: '#F5F4FF',
+              yellow: '#FFD071',
+              yellowDark: '#E6B84A',
+              yellowPale: '#FFF3CC',
+              nearBlack: '#1A1A1A',
+              darkGrey: '#404048',
+              midGrey: '#888896',
+              lightGrey: '#F2F2F4',
+              cyan: '#59E4FB',
+              cyanDark: '#055F6E',
+              cyanPale: '#E0FAFE',
+              coral: '#ED5661',
+              coralDark: '#993040',
+              coralPale: '#FFF0F1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: #0f081d;
+      font-family: 'Poppins', sans-serif;
+      color: #1A1A1A;
+      overflow-x: hidden;
+      user-select: none;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slide-stage {
+      width: 1280px;
+      height: 720px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      background-color: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid #EAE7FE;
+      transform-origin: top center;
+    }
+
+    .slide-panel {
+      width: 1280px;
+      height: 720px;
+      padding: 72px 44px 22px 44px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
+
+    .slide-panel.active {
+      display: flex;
+      animation: slideInSmooth 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideInSmooth {
+      from { opacity: 0; transform: scale(0.985) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .btn-interactive {
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-interactive:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 20px -5px rgba(94, 72, 196, 0.3);
+    }
+    .btn-interactive:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .nav-bar {
+      width: 1280px;
+      margin: 12px auto 8px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      transform-origin: top center;
+    }
+
+    .nav-btn {
+      background: #2A1C68;
+      color: #FFD071;
+      border: 2px solid #5E48C4;
+      padding: 10px 24px;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: #5E48C4;
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .nav-btn.finish-btn {
+      background: #FFD071;
+      color: #1A1A1A;
+      border-color: #FFD071;
+      animation: pulseFinish 1.6s infinite alternate;
+    }
+
+    @keyframes pulseFinish {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 208, 113, 0.6); }
+      100% { transform: scale(1.05); box-shadow: 0 0 16px 4px rgba(255, 208, 113, 0.4); }
+    }
+
+    .dot-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2A1C68;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dot-indicator.active {
+      background: #FFD071;
+      width: 26px;
+      border-radius: 10px;
+    }
+
+    .spark-wavy-underline {
+      position: relative;
+      display: inline-block;
+      color: #5E48C4;
+    }
+    .spark-wavy-underline::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 100%;
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q 5 0, 10 2 T 20 2' fill='none' stroke='%23FFD071' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 20px 12px;
+    }
+
+    .quiz-option {
+      background: #ffffff;
+      border: 2px solid #EAE7FE;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1A1A1A;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .quiz-option:hover {
+      border-color: #5E48C4;
+      background: #F5F4FF;
+    }
+    .quiz-option.selected-correct {
+      background: #f0fdf4 !important;
+      border-color: #22c55e !important;
+      color: #14532d !important;
+    }
+    .quiz-option.selected-wrong {
+      background: #FFF0F1 !important;
+      border-color: #ED5661 !important;
+      color: #993040 !important;
+    }
+
+    .checkbox-card {
+      background: #ffffff;
+      border: 2px solid #EAE7FE;
+      border-radius: 14px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .checkbox-card:hover {
+      border-color: #5E48C4;
+      background: #F5F4FF;
+    }
+    .checkbox-card.checked {
+      background: #f0fdf4;
+      border-color: #22c55e;
+    }
+    .checkbox-box {
+      width: 26px;
+      height: 26px;
+      border: 2px solid #5E48C4;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .checkbox-card.checked .checkbox-box {
+      background: #22c55e;
+      border-color: #22c55e;
+    }
+
+    /* Flowchart Nodes */
+    .flow-node {
+      background: #ffffff;
+      border: 2px solid #EAE7FE;
+      border-radius: 16px;
+      padding: 10px 14px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .flow-node:hover {
+      border-color: #5E48C4;
+    }
+    .flow-node.always-green {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 4px 12px -4px rgba(34, 197, 94, 0.25);
+    }
+    .flow-node.active-flow {
+      border-color: #E6B84A;
+      background: #FFF3CC;
+      box-shadow: 0 6px 16px -4px rgba(230, 184, 74, 0.35);
+      transform: translateY(-2px);
+    }
+    .flow-node.inactive-flow {
+      background: #ffffff;
+      border-color: #EAE7FE;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .key-cap {
+      background: #1e293b;
+      color: #FFD071;
+      border: 2px solid #334155;
+      box-shadow: 0 4px 0 #0f172a;
+      border-radius: 12px;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s ease;
+      cursor: pointer;
+    }
+    .key-cap:hover {
+      border-color: #FFD071;
+      transform: translateY(-2px);
+    }
+    .key-cap:active, .key-cap.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+      background: #FFD071;
+      color: #0f172a;
+    }
+
+    .pixel-dino {
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+
+<body>
+<div class="stage-wrapper">
+
+  <!-- SINGLE TOP ALPHAGEN BRANDING BANNER -->
+  <header class="w-full bg-alphagen-purpleDark px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-white shadow-md rounded-2xl mb-3 border border-alphagen-purpleMid">
+    <div class="flex items-center gap-3">
+      <div class="bg-alphagen-yellow text-alphagen-nearBlack px-4 py-2 rounded-xl font-extrabold text-xs md:text-sm shadow-sm flex items-center gap-2">
+        <span class="tracking-wide">ALPHAGEN LEARNING</span>
+      </div>
+      <span class="font-extrabold text-base md:text-lg tracking-tight text-white">
+        Bonus: How to Make the Ducking Animation of the Dinosaur
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="toggleAudio()" id="top-audio-btn" class="bg-alphagen-purple hover:bg-alphagen-purpleMid text-white p-2 rounded-lg transition-all" title="Toggle Sound">
+        <i class="fa-solid fa-volume-high text-base" id="sound-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 1280x720 FIXED PRESENTATION STAGE -->
+  <div class="slide-stage">
+
+    <!-- Header Navigation Bar inside Stage -->
+    <header class="w-full bg-white border-b border-alphagen-purplePale px-6 py-2.5 flex items-center justify-between relative z-50">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-alphagen-purple flex items-center justify-center text-white text-xl shadow-md shadow-alphagen-purple/20">
+          <i class="fa-solid fa-angles-down"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base text-alphagen-purple tracking-tight">Bonus: Dinosaur Ducking Animation</h1>
+          <p class="text-xs font-semibold text-alphagen-yellowDark">Dino Run Project &bull; Bonus Session</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5" id="header-dots-container"></div>
+
+      <div class="flex items-center gap-3">
+        <span id="slide-counter-pill" class="text-xs font-bold text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1.5 rounded-full border border-alphagen-purplePale">
+          Slide 1 / 8
+        </span>
+
+        <select id="slide-dropdown" onchange="goToSlide(parseInt(this.value))" class="text-xs font-bold text-alphagen-nearBlack bg-alphagen-lightGrey hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer focus:outline-none focus:border-alphagen-purple transition">
+          <option value="1">1. Welcome: Ducking Animation</option>
+          <option value="2">2. Concept Recap: Running Animation</option>
+          <option value="3">3. Completed vs Today's Bonus Agenda</option>
+          <option value="4">4. Ducking Preview &amp; Frame Brainstorm</option>
+          <option value="5">5. Why Change Width &amp; Height When Ducking?</option>
+          <option value="6">6. Animation Logic Flowchart &amp; Live Sim</option>
+          <option value="7">7. Coding Challenge &amp; Download Sprites</option>
+          <option value="8">8. Knowledge Check &amp; Celebrate!</option>
+        </select>
+
+        <button onclick="toggleAudio()" id="audio-btn" class="w-9 h-9 rounded-xl bg-alphagen-purpleGhost hover:bg-alphagen-purplePale text-alphagen-purple border border-alphagen-purplePale flex items-center justify-center text-sm transition btn-interactive" title="Toggle Sound">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= SLIDE 1: WELCOME SCREEN ================= -->
+    <div id="slide-1" class="slide-panel active justify-center items-center text-center">
+      <div class="inline-flex items-center gap-2 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale text-alphagen-purple text-sm font-extrabold px-6 py-2.5 rounded-full mb-5 tracking-wider uppercase">
+        <i class="fa-solid fa-star text-alphagen-yellowDark"></i> PYTHON ARCADE &bull; DINO RUN BONUS
+      </div>
+
+      <h1 class="text-5xl md:text-6xl font-extrabold text-alphagen-nearBlack mb-10 tracking-tight leading-tight max-w-4xl">
+        Bonus: How to Make the <span class="spark-wavy-underline">Ducking Animation</span> of the Dinosaur!
+      </h1>
+
+      <button onclick="nextSlide(); playSound('pop')" class="bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold text-xl px-12 py-5 rounded-2xl shadow-xl btn-interactive flex items-center gap-3">
+        <span>Start Lesson</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- ================= SLIDE 2: CONCEPT RECAP (4 QUESTIONS) ================= -->
+    <div id="slide-2" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1 rounded-md border border-alphagen-purplePale">Concept Recap</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-1">Quick Check: Dinosaur Running Animation</h2>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 my-auto">
+        <!-- Recap Q1 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between space-y-2">
+          <h3 class="font-extrabold text-sm text-alphagen-nearBlack">
+            1. How many frames did we use to create the Dinosaur running animation?
+          </h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="checkSingleQ(this, false, 'rcp-q1-fb', '1 frame would be a static pose!')" class="quiz-option justify-center font-extrabold">1 Frame</button>
+            <button onclick="checkSingleQ(this, true, 'rcp-q1-fb', 'Correct! 2 frames (dino_1.png and dino_2.png).')" class="quiz-option justify-center font-extrabold">2 Frames</button>
+            <button onclick="checkSingleQ(this, false, 'rcp-q1-fb', 'Not 4—the running loop alternated between 2 frames!')" class="quiz-option justify-center font-extrabold">4 Frames</button>
+          </div>
+          <div id="rcp-q1-fb" class="text-xs font-bold text-alphagen-purple min-h-[18px]"></div>
+        </div>
+
+        <!-- Recap Q2 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between space-y-2">
+          <h3 class="font-extrabold text-sm text-alphagen-nearBlack">
+            2. Which Sprite attribute helps us swap between the different frames of the Dinosaur?
+          </h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="checkSingleQ(this, false, 'rcp-q2-fb', 'center_x only moves the sprite horizontally.')" class="quiz-option justify-center font-mono">self.center_x</button>
+            <button onclick="checkSingleQ(this, true, 'rcp-q2-fb', 'Yes! self.texture stores the active image shown on screen.')" class="quiz-option justify-center font-mono">self.texture</button>
+            <button onclick="checkSingleQ(this, false, 'rcp-q2-fb', 'velocity_y controls vertical jump speed.')" class="quiz-option justify-center font-mono">self.velocity_y</button>
+          </div>
+          <div id="rcp-q2-fb" class="text-xs font-bold text-alphagen-purple min-h-[18px]"></div>
+        </div>
+
+        <!-- Recap Q3 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between space-y-2">
+          <h3 class="font-extrabold text-sm text-alphagen-nearBlack">
+            3. What was the timer threshold value when the frames would change?
+          </h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="checkSingleQ(this, true, 'rcp-q3-fb', 'Spot on! Every 0.15 seconds the running pose switched.')" class="quiz-option justify-center font-mono">0.15 sec</button>
+            <button onclick="checkSingleQ(this, false, 'rcp-q3-fb', '1.5 seconds would make the dinosaur run in super slow motion!')" class="quiz-option justify-center font-mono">1.5 sec</button>
+            <button onclick="checkSingleQ(this, false, 'rcp-q3-fb', 'Not 15 seconds—0.15 seconds gives ~6.6 swaps per second.')" class="quiz-option justify-center font-mono">15 sec</button>
+          </div>
+          <div id="rcp-q3-fb" class="text-xs font-bold text-alphagen-purple min-h-[18px]"></div>
+        </div>
+
+        <!-- Recap Q4 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between space-y-2">
+          <h3 class="font-extrabold text-sm text-alphagen-nearBlack">
+            4. How did we switch <code class="font-mono text-alphagen-purple">self.frame</code> back and forth between 0 and 1?
+          </h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="checkSingleQ(this, true, 'rcp-q4-fb', 'Exact! (self.frame + 1) % 2 cycles 0 -> 1 -> 0 -> 1!')" class="quiz-option justify-center font-mono text-[11px]">self.frame = (self.frame + 1) % 2</button>
+            <button onclick="checkSingleQ(this, false, 'rcp-q4-fb', 'Without % 2, self.frame would grow to 2, 3, 4 and crash!')" class="quiz-option justify-center font-mono text-[11px]">self.frame = self.frame + 1</button>
+          </div>
+          <div id="rcp-q4-fb" class="text-xs font-bold text-alphagen-purple min-h-[18px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 3: COMPLETED VS TODAY'S AGENDA ================= -->
+    <div id="slide-3" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Project Roadmap</span>
+        <h2 class="text-3xl font-extrabold text-alphagen-purple mt-2">Where We Are in Dino Run</h2>
+      </div>
+
+      <div class="grid grid-cols-12 gap-8 my-auto items-stretch">
+        <!-- LEFT: Already Completed -->
+        <div class="col-span-6 bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Already Completed</span>
+                <h3 class="font-extrabold text-lg text-alphagen-nearBlack">Previous Milestones</h3>
+              </div>
+            </div>
+
+            <ul class="space-y-3 text-sm text-alphagen-nearBlack font-semibold">
+              <li class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-xs">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
+                <span>Built the <strong>Dino Run</strong> window, scrolling Ground, Cloud &amp; Obstacles</span>
+              </li>
+              <li class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-xs">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
+                <span>Added keyboard jumping &amp; movement controls for the Dinosaur</span>
+              </li>
+              <li class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-xs">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
+                <span>Animated the Dinosaur's <strong>2-frame running cycle</strong> (<code class="font-mono text-xs text-emerald-700">dino_1</code> &amp; <code class="font-mono text-xs text-emerald-700">dino_2</code>)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RIGHT: Today's Bonus Agenda -->
+        <div class="col-span-6 bg-alphagen-yellowPale border-2 border-alphagen-yellowDark/60 rounded-3xl p-6 text-alphagen-nearBlack flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-alphagen-yellowDark text-alphagen-nearBlack flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-bullseye"></i>
+              </div>
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Today's Bonus Agenda</span>
+                <h3 class="font-extrabold text-lg text-alphagen-nearBlack">What We Will Build Today</h3>
+              </div>
+            </div>
+
+            <div class="space-y-3.5 text-sm font-bold">
+              <div class="p-4 bg-white rounded-2xl border border-alphagen-yellowDark/50 flex items-center gap-4 shadow-xs">
+                <div class="w-9 h-9 rounded-xl bg-alphagen-purple text-white flex items-center justify-center font-extrabold shrink-0">1</div>
+                <span>Create a <strong>ducking animation</strong> for the Dinosaur when pressing the <strong>DOWN arrow key</strong></span>
+              </div>
+
+              <div class="p-4 bg-white rounded-2xl border border-alphagen-yellowDark/50 flex items-center gap-4 shadow-xs">
+                <div class="w-9 h-9 rounded-xl bg-alphagen-cyanDark text-white flex items-center justify-center font-extrabold shrink-0">2</div>
+                <span>Adjust the Dinosaur's <strong>width &amp; height</strong> dynamically while ducking</span>
+              </div>
+
+              <div class="p-4 bg-white rounded-2xl border border-alphagen-yellowDark/50 flex items-center gap-4 shadow-xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold shrink-0">3</div>
+                <span>Test in the isolated Dinosaur file first, then add it back to our <strong>main Dino Run project</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 4: DUCKING PREVIEW & BRAINSTORMING QUESTIONS ================= -->
+    <div id="slide-4" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1 rounded-md border border-alphagen-purplePale">Interactive Preview &amp; Brainstorm</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-nearBlack mt-1">Running vs. Ducking Animation</h2>
+      </div>
+
+      <div class="grid grid-cols-12 gap-6 my-auto items-stretch">
+        <!-- LEFT 6 COLS: Live Interactive Running <-> Ducking Preview -->
+        <div class="col-span-6 bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 text-white flex flex-col justify-between shadow-xl">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-alphagen-cyan font-bold"><i class="fa-solid fa-gamepad mr-1"></i> LIVE DUCKING PREVIEW</span>
+            <span id="s4-state-badge" class="bg-slate-950 text-emerald-400 px-3 py-1 rounded-full border border-slate-700">State: RUNNING (44 &times; 48)</span>
+          </div>
+
+          <!-- Game Viewport -->
+          <div class="w-full h-[185px] rounded-2xl border-2 border-slate-700 relative overflow-hidden my-2 flex items-end justify-center" style="background-color: rgb(240, 240, 240);">
+            <!-- Ground Line -->
+            <div class="absolute bottom-5 left-0 w-full h-[3px] bg-slate-400"></div>
+
+            <!-- Animated Dinosaur with Hitbox Outline -->
+            <div id="s4-dino-box" class="mb-[23px] border-2 border-dashed border-alphagen-purple bg-alphagen-purple/10 flex items-center justify-center transition-all duration-100" style="width: 88px; height: 96px;">
+              <img id="s4-dino-img" alt="Dinosaur" class="w-full h-full object-contain pixel-dino">
+            </div>
+          </div>
+
+          <!-- Interactive Hold/Click DOWN Button -->
+          <div class="flex items-center justify-between gap-3">
+            <button onmousedown="setS4Ducking(true)" onmouseup="setS4Ducking(false)" onmouseleave="setS4Ducking(false)" ontouchstart="setS4Ducking(true)" ontouchend="setS4Ducking(false)" class="key-cap flex-grow py-3 px-4 text-xs flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-down"></i>
+              <span>Hold DOWN Arrow Key (or Press &amp; Hold Here)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT 6 COLS: 2 Brainstorming Questions -->
+        <div class="col-span-6 flex flex-col justify-between space-y-4">
+          <!-- Question 1: Frames for Ducking -->
+          <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-5 flex flex-col justify-between space-y-3 flex-grow">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-alphagen-purple bg-white px-3 py-1 rounded-full border border-alphagen-purplePale">Brainstorm 1</span>
+              <h3 class="font-extrabold text-base text-alphagen-nearBlack mt-2">
+                How many frames are needed for this ducking animation?
+              </h3>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="checkSingleQ(this, false, 'bs-duck-q1', '1 frame would freeze the legs while ducking!')" class="quiz-option justify-center font-extrabold">1 Frame</button>
+              <button onclick="checkSingleQ(this, true, 'bs-duck-q1', 'Yes! 2 frames (dino_ducking1.png and dino_ducking2.png) alternate the legs while crouched!')" class="quiz-option justify-center font-extrabold">2 Frames</button>
+              <button onclick="checkSingleQ(this, false, 'bs-duck-q1', 'Not 3—just 2 crouching leg poses!')" class="quiz-option justify-center font-extrabold">3 Frames</button>
+            </div>
+            <div id="bs-duck-q1" class="text-xs font-bold text-alphagen-purple min-h-[20px]"></div>
+          </div>
+
+          <!-- Question 2: Total Frames (Running + Ducking) -->
+          <div class="bg-alphagen-yellowPale border-2 border-alphagen-yellowDark/60 rounded-3xl p-5 flex flex-col justify-between space-y-3 flex-grow">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-white px-3 py-1 rounded-full border border-alphagen-yellowDark/50">Brainstorm 2</span>
+              <h3 class="font-extrabold text-base text-alphagen-nearBlack mt-2">
+                In total, how many frames are needed to create BOTH the running animation and the ducking animation?
+              </h3>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="checkSingleQ(this, false, 'bs-duck-q2', '2 frames only covers running—we also need 2 ducking frames!')" class="quiz-option justify-center font-extrabold">2 Frames</button>
+              <button onclick="checkSingleQ(this, true, 'bs-duck-q2', 'Exact! 2 running frames + 2 ducking frames = 4 frames in total!')" class="quiz-option justify-center font-extrabold">4 Frames</button>
+              <button onclick="checkSingleQ(this, false, 'bs-duck-q2', 'Not 6—2 + 2 equals 4 frames!')" class="quiz-option justify-center font-extrabold">6 Frames</button>
+            </div>
+            <div id="bs-duck-q2" class="text-xs font-bold text-amber-900 min-h-[20px]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 5: WHY CHANGE WIDTH & HEIGHT WHEN DUCKING? ================= -->
+    <div id="slide-5" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1 rounded-md border border-alphagen-purplePale">Key Difference</span>
+        <h2 class="text-3xl font-extrabold text-alphagen-nearBlack mt-1.5">Why Must We Change <code class="font-mono text-alphagen-purple">width</code> &amp; <code class="font-mono text-alphagen-purple">height</code> When Ducking?</h2>
+      </div>
+
+      <div class="grid grid-cols-12 gap-6 my-auto items-stretch">
+        <!-- LEFT 5 COLS: Visual Hitbox Comparison -->
+        <div class="col-span-5 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-5 flex flex-col justify-between">
+          <span class="text-xs font-extrabold uppercase text-alphagen-purple text-center">Sprite Dimensions Comparison</span>
+
+          <div class="grid grid-cols-2 gap-4 my-auto items-end pt-4">
+            <!-- Running Box -->
+            <div class="bg-white border-2 border-alphagen-purplePale rounded-2xl p-3 flex flex-col items-center justify-end h-[210px]">
+              <div class="border-2 border-dashed border-alphagen-purple bg-alphagen-purple/10 flex items-center justify-center mb-2" style="width: 76px; height: 84px;">
+                <img id="s5-run-img" alt="Running Dino" class="w-full h-full object-contain pixel-dino">
+              </div>
+              <span class="font-extrabold text-xs text-alphagen-nearBlack">Running Pose</span>
+              <span class="font-mono text-[11px] font-bold text-alphagen-purple">width = 44</span>
+              <span class="font-mono text-[11px] font-bold text-alphagen-purple">height = 48</span>
+            </div>
+
+            <!-- Ducking Box -->
+            <div class="bg-white border-2 border-emerald-300 rounded-2xl p-3 flex flex-col items-center justify-end h-[210px]">
+              <div class="border-2 border-dashed border-emerald-600 bg-emerald-500/10 flex items-center justify-center mb-2" style="width: 102px; height: 52px;">
+                <img id="s5-duck-img" alt="Ducking Dino" class="w-full h-full object-contain pixel-dino">
+              </div>
+              <span class="font-extrabold text-xs text-alphagen-nearBlack">Ducking Pose</span>
+              <span class="font-mono text-[11px] font-bold text-emerald-700">width = 59</span>
+              <span class="font-mono text-[11px] font-bold text-emerald-700">height = 30</span>
+            </div>
+          </div>
+
+          <div class="bg-white border border-alphagen-purplePale p-2.5 rounded-xl text-[11px] font-bold text-center text-alphagen-darkGrey">
+            Plus <code class="font-mono text-alphagen-purple">self.bottom = GROUND_Y</code> keeps the Dino's feet planted on the ground!
+          </div>
+        </div>
+
+        <!-- RIGHT 7 COLS: 3 Clear Reasons with Easy Student Sub-Pointers -->
+        <div class="col-span-7 flex flex-col justify-between space-y-3">
+          <div class="bg-alphagen-cyanPale border-2 border-alphagen-cyan p-3.5 rounded-3xl flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-alphagen-cyanDark text-white flex items-center justify-center text-lg shrink-0 mt-0.5">
+              <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="font-extrabold text-base text-alphagen-nearBlack">1. Keep the Ducking Picture Looking Natural</h3>
+              <ul class="space-y-1 text-xs text-alphagen-darkGrey font-medium pl-1">
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-alphagen-cyanDark text-[10px] mt-1"></i>
+                  <span>When crouching, the Dino stretches <strong>wider (59 px)</strong> and bends <strong>shorter (30 px)</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-alphagen-cyanDark text-[10px] mt-1"></i>
+                  <span>Without updating the size, the picture would look squished!</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-alphagen-yellowPale border-2 border-alphagen-yellowDark/70 p-3.5 rounded-3xl flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-alphagen-yellowDark text-alphagen-nearBlack flex items-center justify-center text-lg shrink-0 mt-0.5">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="font-extrabold text-base text-alphagen-nearBlack">2. Duck Safely Under High Obstacles</h3>
+              <ul class="space-y-1 text-xs text-alphagen-darkGrey font-medium pl-1">
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-amber-700 text-[10px] mt-1"></i>
+                  <span>The sprite's <code class="font-mono font-bold">width</code> and <code class="font-mono font-bold">height</code> form its invisible collision box (hitbox).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-amber-700 text-[10px] mt-1"></i>
+                  <span>Lowering <code class="font-mono font-bold">height</code> from <code class="font-mono font-bold">48</code> to <code class="font-mono font-bold">30</code> lets the Dino pass underneath flying obstacles.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3.5 rounded-3xl flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-alphagen-purple text-white flex items-center justify-center text-lg shrink-0 mt-0.5">
+              <i class="fa-solid fa-shoe-prints"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="font-extrabold text-base text-alphagen-nearBlack">3. Keep Feet Planted on the Ground</h3>
+              <ul class="space-y-1 text-xs text-alphagen-darkGrey font-medium pl-1">
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-alphagen-purple text-[10px] mt-1"></i>
+                  <span>When a sprite's height shrinks, its position can shift slightly.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-circle-dot text-alphagen-purple text-[10px] mt-1"></i>
+                  <span>Setting <code class="font-mono font-bold text-alphagen-purple">self.bottom = GROUND_Y</code> keeps the Dino's feet flat on the track.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 6: CONCEPTUAL FLOWCHART (3 PARTS) + TOP ATTRIBUTES + BOTTOM SIMULATION ================= -->
+    <div id="slide-6" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1 rounded-md border border-alphagen-purplePale">Visual Logic Flowchart</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-nearBlack mt-1">How <code class="font-mono text-alphagen-purple">animate()</code> Decides Between Running &amp; Ducking</h2>
+      </div>
+
+      <!-- TOP BAR: Dinosaur Attributes & self.duck_images in Distinct Colored Cards -->
+      <div class="grid grid-cols-12 gap-3.5 bg-slate-900 border-2 border-slate-800 p-3 rounded-2xl items-center text-white shadow-md">
+        <div class="col-span-3 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-alphagen-purple text-alphagen-yellow flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-alphagen-cyan">Dinosaur Attributes</div>
+            <div class="text-xs font-extrabold text-white">Added in <code class="font-mono text-alphagen-yellow">__init__</code></div>
+          </div>
+        </div>
+
+        <div class="col-span-4 bg-alphagen-purpleDark border border-alphagen-purpleMid px-3 py-2 rounded-xl flex items-center justify-between">
+          <div>
+            <div class="font-mono text-xs font-extrabold text-alphagen-yellow">self.ducking = False</div>
+            <div class="text-[10px] text-alphagen-purplePale">Starts <code class="font-mono font-bold">False</code>; flips to <code class="font-mono font-bold">True</code> on DOWN press</div>
+          </div>
+          <span id="s6-attr-ducking-pill" class="font-mono text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">False</span>
+        </div>
+
+        <div class="col-span-5 bg-alphagen-cyanDark border border-alphagen-cyan px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-xs font-extrabold text-white">self.duck_images</div>
+            <div class="text-[10px] text-alphagen-cyanPale">Loads <code class="font-mono font-bold">dino_ducking1</code> &amp; <code class="font-mono font-bold">dino_ducking2</code> textures</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <img id="s6-mini-duck1" alt="duck1" class="w-8 h-6 object-contain pixel-dino bg-white rounded p-0.5 border border-alphagen-cyan">
+            <img id="s6-mini-duck2" alt="duck2" class="w-8 h-6 object-contain pixel-dino bg-white rounded p-0.5 border border-alphagen-cyan">
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE: 3-Part Conceptual Flowchart for def animate(self, delta_time) -->
+      <div class="bg-slate-50 border-2 border-alphagen-purplePale rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-alphagen-purple">
+            <i class="fa-solid fa-diagram-project mr-1"></i> Inside <code class="font-mono">def animate(self, delta_time):</code>
+          </span>
+        
+        </div>
+
+        <div class="grid grid-cols-11 gap-2 items-stretch">
+          <!-- Part 1: Always Green & Running -->
+          <div id="flow-part-1" class="col-span-3 flow-node always-green flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-emerald-700">Part 1 &bull; Always Running</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              </div>
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mt-0.5">Frame Timer Switch</h4>
+            </div>
+            <ul class="space-y-1 text-[10.5px] text-alphagen-darkGrey font-medium mt-1">
+              <li>&bull; Add <code class="font-mono font-bold">delta_time</code> to <code class="font-mono font-bold">self.timer</code>.</li>
+              <li>&bull; If <code class="font-mono font-bold">timer &gt;= 0.15</code>, switch frame (<code class="font-mono">0 &harr; 1</code>) and reset timer to <code class="font-mono">0</code>.</li>
+            </ul>
+          </div>
+
+          <!-- Arrow -->
+          <div class="col-span-1 flex flex-col items-center justify-center text-alphagen-purple font-extrabold text-xs">
+            <i class="fa-solid fa-arrow-right text-lg"></i>
+            <span class="text-[9px] mt-0.5">Then</span>
+          </div>
+
+          <!-- Part 2: IF self.ducking is True (Toggles White <-> Yellow) -->
+          <div id="flow-part-2" class="col-span-3 flow-node inactive-flow flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-amber-800">Part 2 &bull; When DOWN Pressed</span>
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mt-0.5">If <code class="font-mono text-alphagen-purple">self.ducking</code> is True</h4>
+            </div>
+            <ul class="space-y-1 text-[10.5px] text-alphagen-darkGrey font-medium mt-1">
+              <li>&bull; Set texture to <code class="font-mono font-bold">self.duck_images[frame]</code>.</li>
+              <li>&bull; Change <strong>width = 59</strong>, <strong>height = 30</strong> &amp; <code class="font-mono">bottom = GROUND_Y</code>.</li>
+            </ul>
+          </div>
+
+          <!-- OR Divider -->
+          <div class="col-span-1 flex flex-col items-center justify-center text-alphagen-midGrey font-extrabold text-xs">
+            <span class="bg-white border border-alphagen-purplePale px-2 py-0.5 rounded-full text-[10px] text-alphagen-purple">ELSE</span>
+          </div>
+
+          <!-- Part 3: ELSE self.ducking is False (Toggles Yellow <-> White) -->
+          <div id="flow-part-3" class="col-span-3 flow-node active-flow flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-alphagen-purple">Part 3 &bull; When Not Ducking</span>
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mt-0.5">Else (<code class="font-mono text-alphagen-purple">self.ducking</code> is False)</h4>
+            </div>
+            <ul class="space-y-1 text-[10.5px] text-alphagen-darkGrey font-medium mt-1">
+              <li>&bull; Use running <code class="font-mono font-bold">self.run_images[frame]</code>.</li>
+              <li>&bull; Restore <strong>width = 44</strong>, <strong>height = 48</strong> &amp; <code class="font-mono">bottom = GROUND_Y</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: Interactive Live Simulation reacting to DOWN Key -->
+      <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-2.5 text-white flex items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div class="w-[145px] h-[84px] rounded-xl border border-slate-700 relative overflow-hidden flex items-end justify-center shrink-0" style="background-color: rgb(240, 240, 240);">
+            <div class="absolute bottom-2 left-0 w-full h-[2px] bg-slate-400"></div>
+            <div id="s6-sim-box" class="mb-[10px] border-2 border-dashed border-alphagen-purple flex items-center justify-center" style="width: 56px; height: 60px;">
+              <img id="s6-sim-dino" alt="Flowchart Dino" class="w-full h-full object-contain pixel-dino">
+            </div>
+          </div>
+
+          <div class="font-mono text-xs space-y-1">
+            <div class="text-alphagen-cyan font-bold">LIVE FLOWCHART SIMULATION</div>
+            <div>Active Branch: <span id="s6-branch-label" class="text-alphagen-yellow font-bold">PART 3 ELSE (Running: 44 &times; 48)</span></div>
+            <div>Current Frame: <span id="s6-frame-label" class="text-emerald-400 font-bold">0 (dino_1.png)</span></div>
+          </div>
+        </div>
+
+        <button onmousedown="setS6Ducking(true)" onmouseup="setS6Ducking(false)" onmouseleave="setS6Ducking(false)" ontouchstart="setS6Ducking(true)" ontouchend="setS6Ducking(false)" class="key-cap py-3 px-5 text-xs shrink-0 flex items-center gap-2">
+          <i class="fa-solid fa-arrow-down"></i>
+          <span>Press &amp; Hold DOWN Key</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 7: CODING CHALLENGE (4 STEPS + SUB-POINTERS WITH CHECKBOXES + DOWNLOAD BUTTON) ================= -->
+    <div id="slide-7" class="slide-panel bg-white justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-3.5 py-1 rounded-md border border-alphagen-purplePale">Coding Challenge</span>
+          <h2 class="text-2xl font-extrabold text-alphagen-nearBlack mt-1">Code the Dinosaur Ducking Animation</h2>
+        </div>
+
+        <!-- Download Button for dino_ducking1.png & dino_ducking2.png -->
+        <button onclick="downloadDuckingSprites()" class="bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold text-xs px-4 py-2.5 rounded-2xl shadow-md btn-interactive flex items-center gap-2.5 border border-alphagen-yellowDark">
+          <i class="fa-solid fa-download text-alphagen-purple text-sm"></i>
+          <span>Download dino_ducking1.png &amp; dino_ducking2.png</span>
+        </button>
+      </div>
+
+      <div class="space-y-2 my-auto max-w-5xl mx-auto w-full">
+        <!-- Step 1 -->
+        <div class="checkbox-card py-2" id="chk-duck-1" onclick="toggleTaskCheckbox('chk-duck-1')">
+          <div class="checkbox-box"><i class="fa-solid fa-check"></i></div>
+          <span class="font-extrabold text-sm md:text-base text-alphagen-nearBlack leading-snug">
+            1. In your isolated Dinosaur script, set <code class="font-mono text-alphagen-purple">self.ducking = False</code> and load <code class="font-mono text-alphagen-purple">dino_ducking1.png</code> &amp; <code class="font-mono text-alphagen-purple">dino_ducking2.png</code> into <code class="font-mono text-alphagen-purple">self.duck_images</code>
+          </span>
+        </div>
+
+        <!-- Step 2 with Sub-Pointer Checkboxes -->
+        <div class="bg-white border-2 border-alphagen-purplePale rounded-2xl p-2.5 space-y-1.5">
+          <div class="font-extrabold text-sm md:text-base text-alphagen-nearBlack pl-1">
+            2. Inside <code class="font-mono text-alphagen-purple">animate()</code>, check <code class="font-mono text-alphagen-purple">self.ducking</code> and update texture &amp; size:
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pl-2">
+            <!-- Sub-pointer 2a -->
+            <div class="checkbox-card py-2 px-3 bg-alphagen-yellowPale/40" id="chk-duck-2a" onclick="toggleTaskCheckbox('chk-duck-2a')">
+              <div class="checkbox-box !w-5 !h-5 !text-xs"><i class="fa-solid fa-check"></i></div>
+              <span class="font-bold text-xs md:text-sm text-alphagen-nearBlack leading-snug">
+                <strong class="text-alphagen-purple">If True:</strong> set <code class="font-mono">texture = self.duck_images[self.frame]</code>, <code class="font-mono">width = 59</code>, <code class="font-mono">height = 30</code>, <code class="font-mono">bottom = GROUND_Y</code>
+              </span>
+            </div>
+
+            <!-- Sub-pointer 2b -->
+            <div class="checkbox-card py-2 px-3 bg-alphagen-purpleGhost/60" id="chk-duck-2b" onclick="toggleTaskCheckbox('chk-duck-2b')">
+              <div class="checkbox-box !w-5 !h-5 !text-xs"><i class="fa-solid fa-check"></i></div>
+              <span class="font-bold text-xs md:text-sm text-alphagen-nearBlack leading-snug">
+                <strong class="text-emerald-700">Else (False):</strong> use <code class="font-mono">self.run_images[self.frame]</code>, <code class="font-mono">width = 44</code>, <code class="font-mono">height = 48</code>, <code class="font-mono">bottom = GROUND_Y</code>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="checkbox-card py-2" id="chk-duck-3" onclick="toggleTaskCheckbox('chk-duck-3')">
+          <div class="checkbox-box"><i class="fa-solid fa-check"></i></div>
+          <span class="font-extrabold text-sm md:text-base text-alphagen-nearBlack leading-snug">
+            3. In <code class="font-mono text-alphagen-purple">on_key_press</code> and <code class="font-mono text-alphagen-purple">on_key_release</code>, set <code class="font-mono text-alphagen-purple">dinosaur.ducking = True</code> when <code class="font-mono">arcade.key.DOWN</code> is pressed, and <code class="font-mono text-alphagen-purple">False</code> when released
+          </span>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="checkbox-card py-2 bg-alphagen-purpleGhost border-alphagen-purpleMid" id="chk-duck-4" onclick="toggleTaskCheckbox('chk-duck-4')">
+          <div class="checkbox-box"><i class="fa-solid fa-check"></i></div>
+          <span class="font-extrabold text-sm md:text-base text-alphagen-purple leading-snug">
+            4. Test that holding and releasing the DOWN key works smoothly, then <strong>add this code back into your main Dino Run project</strong>!
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-alphagen-purpleGhost border border-alphagen-purplePale p-2 rounded-2xl text-xs font-bold text-alphagen-purple text-center">
+        Check off each box as you read, understand, and code every part!
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 8: KNOWLEDGE CHECK & CELEBRATE ================= -->
+    <div id="slide-8" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Knowledge Check</span>
+        <h2 class="text-3xl font-extrabold text-alphagen-purple mt-1.5">Knowledge Check</h2>
+      </div>
+
+      <div class="space-y-3.5 my-auto">
+        <!-- Question 1 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-4 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-lg">
+            <h4 class="font-extrabold text-sm text-alphagen-nearBlack">1. Why did we need <code class="font-mono text-alphagen-purple">self.ducking</code> to be <code class="font-mono text-alphagen-purple">False</code> at the very beginning?</h4>
+          </div>
+          <div class="flex gap-2.5 shrink-0">
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option text-xs px-3.5 py-2">So the Dinosaur starts upright and running until the player presses DOWN</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option text-xs px-3.5 py-2">To disable the DOWN arrow key permanently</button>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-4 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-lg">
+            <h4 class="font-extrabold text-sm text-alphagen-nearBlack">2. Why did we need a separate set of images (<code class="font-mono text-alphagen-purple">self.duck_images</code>) for ducking?</h4>
+          </div>
+          <div class="flex gap-2.5 shrink-0">
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option text-xs px-3.5 py-2">Because Python lists can only hold 2 items total</button>
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option text-xs px-3.5 py-2">So the Dinosaur displays a crouched body pose while still animating both legs</button>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-4 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-lg">
+            <h4 class="font-extrabold text-sm text-alphagen-nearBlack">3. Why did we need code for BOTH <code class="font-mono text-alphagen-purple">on_key_press</code> and <code class="font-mono text-alphagen-purple">on_key_release</code> for the DOWN button?</h4>
+          </div>
+          <div class="flex gap-2.5 shrink-0">
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option text-xs px-3.5 py-2">To start ducking when DOWN is held and stand back up when released</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option text-xs px-3.5 py-2">To make the Dinosaur jump when DOWN is released</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grand Celebration Button -->
+      <div>
+        <button onclick="triggerGrandCelebration()" class="w-full bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold py-4 rounded-2xl text-base btn-interactive shadow-lg flex items-center justify-center gap-3">
+          <i class="fa-solid fa-trophy text-alphagen-purple text-xl"></i>
+          <span>Celebrate </span>
+          <span>🎉</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Control Bar -->
+  <div class="nav-bar">
+    <button id="prev-btn" class="nav-btn btn-interactive" onclick="prevSlide()" disabled>
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Previous</span>
+    </button>
+
+    <span class="text-xs font-semibold text-white/90">
+      Use Arrow Keys (&larr; / &rarr;) or Hold DOWN Arrow on Slides 4 &amp; 6
+    </span>
+
+    <button id="next-btn" class="nav-btn btn-interactive" onclick="handleNextOrFinish()">
+      <span id="next-btn-text">Next</span>
+      <i id="next-btn-icon" class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT SYSTEM ================= -->
+<script>
+let currentSlide = 1;
+const totalSlides = 8;
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+/* Crisp Pixel-Art Running & Ducking Dinosaur Data URIs */
+let dinoRun1Url = '';
+let dinoRun2Url = '';
+let dinoDuck1Url = '';
+let dinoDuck2Url = '';
+
+function buildAllDinoSprites() {
+  function renderGridToDataUrl(rows, scale) {
+    const cols = rows[0].length;
+    const w = cols * scale;
+    const h = rows.length * scale;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#383838';
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (rows[r][c] === '#') {
+          ctx.fillRect(c * scale, r * scale, scale, scale);
+        }
+      }
+    }
+    return canvas.toDataURL('image/png');
+  }
+
+  const runHeadBody = [
+    "...........########.",
+    "..........##########",
+    "..........##.#######",
+    "..........##########",
+    "..........##########",
+    "..........#####.....",
+    "..........########..",
+    "#........#########..",
+    "#.......##########..",
+    "##.....############.",
+    "###...###########.#.",
+    "####.############...",
+    "#################...",
+    ".################...",
+    "..##############....",
+    "...############.....",
+    "....##########......"
+  ];
+  const runLegs1 = [
+    ".....###....###.....",
+    ".....##.......##....",
+    ".....##.............",
+    ".....###............"
+  ];
+  const runLegs2 = [
+    ".....###....###.....",
+    "....##.......##.....",
+    ".............##.....",
+    "............###....."
+  ];
+
+  // Low-profile wide crouching dinosaur (59x30 proportions)
+  const duckBody = [
+    "#.................#########",
+    "##....############.########",
+    "###.#######################",
+    "###########################",
+    ".##########################",
+    "..##################..###..",
+    "...################........",
+    "....##############........."
+  ];
+  const duckLegs1 = [
+    ".....###......###..........",
+    ".....##.........##.........",
+    ".....###..................."
+  ];
+  const duckLegs2 = [
+    ".....###......###..........",
+    "....##.........##..........",
+    "...............###........."
+  ];
+
+  dinoRun1Url = renderGridToDataUrl([...runHeadBody, ...runLegs1], 4);
+  dinoRun2Url = renderGridToDataUrl([...runHeadBody, ...runLegs2], 4);
+  dinoDuck1Url = renderGridToDataUrl([...duckBody, ...duckLegs1], 4);
+  dinoDuck2Url = renderGridToDataUrl([...duckBody, ...duckLegs2], 4);
+
+  const s4Img = document.getElementById('s4-dino-img');
+  if (s4Img) s4Img.src = dinoRun1Url;
+
+  const s5Run = document.getElementById('s5-run-img');
+  const s5Duck = document.getElementById('s5-duck-img');
+  if (s5Run) s5Run.src = dinoRun1Url;
+  if (s5Duck) s5Duck.src = dinoDuck1Url;
+
+  const s6D1 = document.getElementById('s6-mini-duck1');
+  const s6D2 = document.getElementById('s6-mini-duck2');
+  const s6Sim = document.getElementById('s6-sim-dino');
+  if (s6D1) s6D1.src = dinoDuck1Url;
+  if (s6D2) s6D2.src = dinoDuck2Url;
+  if (s6Sim) s6Sim.src = dinoRun1Url;
+}
+
+function downloadDuckingSprites() {
+  playSound('correct');
+  const files = [
+    { name: 'dino_ducking1.png', url: dinoDuck1Url },
+    { name: 'dino_ducking2.png', url: dinoDuck2Url }
+  ];
+  files.forEach((f, idx) => {
+    setTimeout(() => {
+      const a = document.createElement('a');
+      a.href = f.url;
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }, idx * 250);
+  });
+}
+
+/* Web Audio Synthesizer */
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'correct') {
+      o.type = 'sine';
+      o.frequency.setValueAtTime(523, now);
+      o.frequency.exponentialRampToValueAtTime(659, now + 0.15);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      o.start();
+      o.stop(now + 0.3);
+    } else if (type === 'wrong') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(180, now);
+      o.frequency.linearRampToValueAtTime(110, now + 0.2);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      o.start();
+      o.stop(now + 0.25);
+    } else {
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(360, now);
+      o.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      o.start();
+      o.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  const iconHtml = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
+  const topAudioBtn = document.getElementById('top-audio-btn');
+  const stageAudioBtn = document.getElementById('audio-btn');
+  if (topAudioBtn) {
+    topAudioBtn.innerHTML = soundEnabled
+      ? '<i class="fa-solid fa-volume-high text-base" id="sound-icon"></i>'
+      : '<i class="fa-solid fa-volume-xmark text-base" id="sound-icon"></i>';
+  }
+  if (stageAudioBtn) stageAudioBtn.innerHTML = iconHtml;
+}
+
+/* Confetti Celebrations */
+function triggerGrandCelebration() {
+  playSound('correct');
+  if (typeof confetti === 'function') {
+    confetti({
+      particleCount: 140,
+      spread: 90,
+      origin: { y: 0.5 },
+      colors: ['#5E48C4', '#FFD071', '#59E4FB', '#ED5661', '#10B981']
+    });
+    setTimeout(() => {
+      confetti({ particleCount: 90, angle: 60, spread: 55, origin: { x: 0 } });
+      confetti({ particleCount: 90, angle: 120, spread: 55, origin: { x: 1 } });
+    }, 250);
+  }
+}
+
+/* Navigation System */
+function initHeaderDots() {
+  const c = document.getElementById('header-dots-container');
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 1; i <= totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot-indicator ' + (i === 1 ? 'active' : '');
+    d.onclick = () => goToSlide(i);
+    c.appendChild(d);
+  }
+}
+
+function updateSlideDisplay() {
+  document.querySelectorAll('.slide-panel').forEach((p, i) => p.classList.toggle('active', i + 1 === currentSlide));
+  document.querySelectorAll('.dot-indicator').forEach((d, i) => d.classList.toggle('active', i + 1 === currentSlide));
+
+  const counterPill = document.getElementById('slide-counter-pill');
+  const dropdown = document.getElementById('slide-dropdown');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const nextBtnText = document.getElementById('next-btn-text');
+  const nextBtnIcon = document.getElementById('next-btn-icon');
+
+  if (counterPill) counterPill.innerText = `Slide ${currentSlide} / ${totalSlides}`;
+  if (dropdown) dropdown.value = currentSlide;
+  if (prevBtn) prevBtn.disabled = currentSlide === 1;
+
+  if (nextBtn && nextBtnText && nextBtnIcon) {
+    if (currentSlide === totalSlides) {
+      nextBtnText.innerText = 'Finish';
+      nextBtnIcon.className = 'fa-solid fa-flag-checkered';
+      nextBtn.classList.add('finish-btn');
+    } else {
+      nextBtnText.innerText = 'Next';
+      nextBtnIcon.className = 'fa-solid fa-arrow-right';
+      nextBtn.classList.remove('finish-btn');
+    }
+  }
+}
+
+function handleNextOrFinish() {
+  if (currentSlide === totalSlides) {
+    triggerGrandCelebration();
+  } else {
+    nextSlide();
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides) {
+    currentSlide++;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 1) {
+    currentSlide--;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function goToSlide(n) {
+  if (n >= 1 && n <= totalSlides) {
+    currentSlide = n;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function fitStageToScreen() {
+  const stage = document.querySelector('.slide-stage');
+  const nav = document.querySelector('.nav-bar');
+  if (!stage) return;
+  const availableWidth = window.innerWidth - 32;
+  if (availableWidth < 1280) {
+    const scale = availableWidth / 1280;
+    stage.style.transform = `scale(${scale})`;
+    stage.style.marginBottom = `-${720 * (1 - scale)}px`;
+    if (nav) nav.style.transform = `scale(${scale})`;
+  } else {
+    stage.style.transform = 'none';
+    stage.style.marginBottom = '0px';
+    if (nav) nav.style.transform = 'none';
+  }
+}
+
+/* Generic Single-Choice Quiz Handler */
+function checkSingleQ(btn, isCorrect, feedbackId, message) {
+  const container = btn.parentElement;
+  container.querySelectorAll('.quiz-option').forEach(b => {
+    b.classList.remove('selected-correct', 'selected-wrong');
+  });
+
+  const fb = document.getElementById(feedbackId);
+  if (isCorrect) {
+    playSound('correct');
+    btn.classList.add('selected-correct');
+    if (fb) {
+      fb.innerText = '✓ ' + message;
+      fb.className = fb.className.replace(/text-alphagen-purple|text-alphagen-coral/g, '') + ' text-emerald-700';
+    }
+  } else {
+    playSound('wrong');
+    btn.classList.add('selected-wrong');
+    if (fb) {
+      fb.innerText = '✕ ' + message;
+      fb.className = fb.className.replace(/text-alphagen-purple|text-emerald-700/g, '') + ' text-alphagen-coral';
+    }
+  }
+}
+
+function toggleTaskCheckbox(id) {
+  playSound('pop');
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('checked');
+}
+
+/* ================= SLIDE 4 & SLIDE 6 DUCKING STATE & 0.15s ANIMATION LOOP ================= */
+let s4Ducking = false;
+let s6Ducking = false;
+let sharedAnimFrame = 0;
+
+function setS4Ducking(isDucking) {
+  if (s4Ducking !== isDucking) {
+    playSound('pop');
+  }
+  s4Ducking = isDucking;
+  updateS4Visuals();
+}
+
+function updateS4Visuals() {
+  const box = document.getElementById('s4-dino-box');
+  const img = document.getElementById('s4-dino-img');
+  const badge = document.getElementById('s4-state-badge');
+  if (!box || !img || !badge) return;
+
+  if (s4Ducking) {
+    box.style.width = '118px';
+    box.style.height = '60px';
+    box.className = 'mb-[23px] border-2 border-dashed border-emerald-600 bg-emerald-500/10 flex items-center justify-center';
+    img.src = sharedAnimFrame === 0 ? dinoDuck1Url : dinoDuck2Url;
+    badge.innerText = 'State: DUCKING (59 × 30)';
+    badge.className = 'bg-slate-950 text-alphagen-yellow px-3 py-1 rounded-full border border-alphagen-yellow';
+  } else {
+    box.style.width = '88px';
+    box.style.height = '96px';
+    box.className = 'mb-[23px] border-2 border-dashed border-alphagen-purple bg-alphagen-purple/10 flex items-center justify-center';
+    img.src = sharedAnimFrame === 0 ? dinoRun1Url : dinoRun2Url;
+    badge.innerText = 'State: RUNNING (44 × 48)';
+    badge.className = 'bg-slate-950 text-emerald-400 px-3 py-1 rounded-full border border-slate-700';
+  }
+}
+
+function setS6Ducking(isDucking) {
+  if (s6Ducking !== isDucking) {
+    playSound('pop');
+  }
+  s6Ducking = isDucking;
+  updateS6Visuals();
+}
+
+function updateS6Visuals() {
+  const pill = document.getElementById('s6-attr-ducking-pill');
+  const flow2 = document.getElementById('flow-part-2');
+  const flow3 = document.getElementById('flow-part-3');
+  const box = document.getElementById('s6-sim-box');
+  const img = document.getElementById('s6-sim-dino');
+  const branchLbl = document.getElementById('s6-branch-label');
+  const frameLbl = document.getElementById('s6-frame-label');
+
+  if (!box || !img) return;
+
+  if (s6Ducking) {
+    if (pill) {
+      pill.innerText = 'True';
+      pill.className = 'font-mono text-[11px] font-extrabold bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full';
+    }
+    if (flow2) {
+      flow2.classList.add('active-flow');
+      flow2.classList.remove('inactive-flow');
+    }
+    if (flow3) {
+      flow3.classList.remove('active-flow');
+      flow3.classList.add('inactive-flow');
+    }
+
+    box.style.width = '80px';
+    box.style.height = '40px';
+    box.className = 'mb-[10px] border-2 border-dashed border-emerald-600 flex items-center justify-center';
+    img.src = sharedAnimFrame === 0 ? dinoDuck1Url : dinoDuck2Url;
+    if (branchLbl) {
+      branchLbl.innerText = 'PART 2 IF (Ducking: 59 × 30)';
+      branchLbl.className = 'text-alphagen-yellow font-bold';
+    }
+    if (frameLbl) {
+      frameLbl.innerText = `${sharedAnimFrame} (dino_ducking${sharedAnimFrame + 1}.png)`;
+    }
+  } else {
+    if (pill) {
+      pill.innerText = 'False';
+      pill.className = 'font-mono text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full';
+    }
+    if (flow2) {
+      flow2.classList.remove('active-flow');
+      flow2.classList.add('inactive-flow');
+    }
+    if (flow3) {
+      flow3.classList.add('active-flow');
+      flow3.classList.remove('inactive-flow');
+    }
+
+    box.style.width = '56px';
+    box.style.height = '60px';
+    box.className = 'mb-[10px] border-2 border-dashed border-alphagen-purple flex items-center justify-center';
+    img.src = sharedAnimFrame === 0 ? dinoRun1Url : dinoRun2Url;
+    if (branchLbl) {
+      branchLbl.innerText = 'PART 3 ELSE (Running: 44 × 48)';
+      branchLbl.className = 'text-alphagen-yellow font-bold';
+    }
+    if (frameLbl) {
+      frameLbl.innerText = `${sharedAnimFrame} (dino_${sharedAnimFrame + 1}.png)`;
+    }
+  }
+}
+
+/* 0.15s Frame Switcher Tick (Matches Python Arcade 0.15s timer) */
+setInterval(() => {
+  sharedAnimFrame = (sharedAnimFrame + 1) % 2;
+  if (currentSlide === 4) {
+    updateS4Visuals();
+  } else if (currentSlide === 6) {
+    updateS6Visuals();
+  }
+}, 150);
+
+/* ================= SLIDE 8: FINAL QUIZ ================= */
+function checkFinalQuiz(btn, isCorrect) {
+  const row = btn.parentElement;
+  row.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    playSound('correct');
+  } else {
+    btn.classList.add('selected-wrong');
+    playSound('wrong');
+  }
+}
+
+/* Keyboard Listener (ArrowLeft/Right for Slides + ArrowDown for Live Ducking Sim) */
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') handleNextOrFinish();
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (currentSlide === 4 && !s4Ducking) setS4Ducking(true);
+    if (currentSlide === 6 && !s6Ducking) setS6Ducking(true);
+  }
+});
+
+document.addEventListener('keyup', e => {
+  if (e.key === 'ArrowDown') {
+    if (currentSlide === 4 && s4Ducking) setS4Ducking(false);
+    if (currentSlide === 6 && s6Ducking) setS6Ducking(false);
+  }
+});
+
+window.addEventListener('resize', fitStageToScreen);
+
+window.addEventListener('DOMContentLoaded', () => {
+  currentSlide = 1;
+  buildAllDinoSprites();
+  initHeaderDots();
+  updateSlideDisplay();
+  fitStageToScreen();
+});
+</script>
+</body>
+</html>
